@@ -1,0 +1,371 @@
+\documentclass[10pt,a4paper]{article}
+% This is the single source for the PDF and Lwarp HTML editions.
+\usepackage[HomeHTMLFilename=quicktables-manual]{lwarp}
+\setcounter{FileDepth}{-5}
+\setcounter{SideTOCDepth}{2}
+\CSSFilename{editorial.css}
+\usepackage{editorial}
+\usepackage{quicktables}
+\usepackage{needspace}
+\pgfplotsset{compat=1.18}
+\renewcommand{\EditorialShortTitle}{quicktables / User manual}
+\renewcommand{\EditorialVersion}{v0.4.0}
+\hypersetup{pdftitle={quicktables -- User manual and reference}}
+\HTMLTitle{quicktables v0.4.0 -- User manual and reference}
+\makeatletter
+\HTMLFirstPageBottom{\LWR@htmltag{script src="editorial.js"}\LWR@htmltag{/script}}
+\newwrite\qtexamplefile
+\newcommand{\qtwriteexample}[1]{%
+  \immediate\openout\qtexamplefile=examples/#1.tex
+  \immediate\write\qtexamplefile{\string\documentclass[border=8pt]{standalone}}%
+  \immediate\write\qtexamplefile{\string\usepackage{quicktables}}%
+  \immediate\write\qtexamplefile{\string\definecolor{qtaccent}{HTML}{426E6B}}%
+  \immediate\write\qtexamplefile{\string\begin{document}}%
+  \immediate\write\qtexamplefile{\string\input{examples/#1-body.tex}}%
+  \immediate\write\qtexamplefile{\string\end{document}}%
+  \immediate\closeout\qtexamplefile}
+\makeatother
+\definecolor{qtaccent}{HTML}{426E6B}
+\newenvironment{qtexample}[2]{%
+  \def\qtexampleid{#1}\def\qtexampletitle{#2}%
+  \VerbatimEnvironment\VerbatimOut{examples/#1-body.tex}%
+}{%
+  \endVerbatimOut
+  \qtwriteexample{\qtexampleid}%
+  \par\medskip\Needspace{80pt}%
+  \begin{tcolorbox}[enhanced,breakable,colback=white,colframe=qpborder,
+    boxrule=.5pt,arc=1mm,colbacktitle=qpbg,coltitle=qpink,
+    fonttitle=\small\sffamily\bfseries,title={Example -- \qtexampletitle},
+    before skip=7pt,after skip=8pt]
+    \edef\qtexamplelink{\noexpand\href{examples/\qtexampleid.tex}{Standalone source}}\warpHTMLonly{\noindent\qtexamplelink\par}
+    \VerbatimInput[fontsize=\footnotesize]{examples/\qtexampleid-body.tex}
+    \begin{center}\begin{lateximage}
+      \input{examples/\qtexampleid-body.tex}%
+    \end{lateximage}\end{center}
+  \end{tcolorbox}
+  \par\medskip}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{10mm}
+\EditorialTitle{QUICKTABLES / USER MANUAL AND REFERENCE}%
+ {Manual for the\\[2pt]{\color{qpred}quicktables} library}%
+ {Concise scientific tables with PGFPlotsTable}%
+ {Version 0.4.0 -- 12 December 2026}%
+ {Publication-ready tables from inline or external data, reusable themes, calculated columns, conditional formatting and compact data bars. A lightweight interface to PGFPlotsTable, not a replacement for it.}
+\warpHTMLonly{\href{manual.pdf}{PDF edition}}%
+\setcounter{tocdepth}{1}
+\tableofcontents
+\end{titlepage}
+
+\section{Introduction}\label{sec:introduction}
+A scientific table should make its data easy to compare without requiring a page of formatting commands. \textbf{quicktables} adds three capabilities to the mature PGFPlotsTable system: a concise table interface, coordinated appearance themes, and small shortcuts for common operations such as data bars and conditional colors. PGFPlotsTable remains responsible for reading input, creating columns, mathematical evaluation and number formatting.
+
+This manual begins with ordinary files and progresses to the ten-level convergence dataset used throughout the reference. Every boxed example presents \emph{the actual LaTeX source followed by its compiled table}. Downloadable stand-alone files are generated from the same example bodies. All scientific quantities and measurements here are illustrative, not experimental observations.
+
+\subsection{Installation and first document}
+Place \texttt{quicktables.sty} and \texttt{quicktables-themes.code.tex} beside your main \texttt{.tex} file or install both in a local TEXMF tree. The package requires PGFPlotsTable, booktabs, colortbl and a reasonably recent LaTeX format. It works with pdfLaTeX and LuaLaTeX and does not require shell escape.
+\begin{signature}
+\verb|\usepackage{quicktables}| \quad Package entry point. The default theme is \texttt{classic} and the default data mode is \texttt{auto}.
+\end{signature}
+\begin{verbatim}
+\documentclass{article}
+\usepackage{quicktables}
+\begin{document}
+  \quicktab[col sep=comma]{materials.csv}
+\end{document}
+\end{verbatim}
+The upstream \href{https://tikz.dev/pgfplots/pgfplotstable}{PGFPlotsTable reference} documents the native operations; this manual labels them as native rather than claiming them as QuickTables inventions.
+
+\section{Quick start}\label{sec:quick-start}
+\subsection{External data: one command}
+For comma-separated files set the native \texttt{col sep=comma}. In automatic mode text is left-aligned, while numeric fields are right-aligned. The \texttt{classic} theme adds a pale-gray stripe to the data rows, without coloring the header.
+\begin{qtexample}{first-table}{First table with the default classic theme}
+\quicktab[col sep=comma,precision=3]{materials.csv}
+\end{qtexample}
+\subsection{Inline data}
+Inline whitespace-separated rows work without a separate \texttt{tabular} environment. Keep each data row on its own line. For explicit \texttt{\string\\} row separators use PGFPlotsTable's native \texttt{row sep} option.
+\begin{qtexample}{inline-data}{Inline mixed text and numbers}
+\quicktab{Material Density Viscosity
+Lithium 0.512 0.45
+Lead 10.660 1.82
+Tin 6.990 1.65
+}
+\end{qtexample}
+\subsection{Reusable data: \texttt{\string\qtread}}
+\texttt{\string\qtread} is a direct alias of native \texttt{\string\pgfplotstableread}. Read a file once and reuse the table in multiple displays, charts or data transformations. No additional QuickTables data structure is created.
+\begin{qtexample}{reusable}{Read once, display selected columns}
+\qtread[col sep=comma]{materials.csv}\mydata
+\quicktab[columns={Material,Density},precision=2]{\mydata}
+\end{qtexample}
+\subsection{Floating tables}
+\begin{signature}
+\verb|\quicktable[placement][options]{data}| \quad Wraps the same renderer in LaTeX's \texttt{table} environment.
+\end{signature}
+For example, the following creates a numbered float: \par\begin{verbatim}
+\quicktable[htbp][
+ caption={Density data},label=tab:dens,col sep=comma
+]{materials.csv}
+\end{verbatim}
+Omit the placement bracket for \texttt{htbp}; caption and label are optional. The float is centered as in the usual LaTeX \texttt{table} environment. A non-floating \texttt{\string\quicktab} stays in the surrounding text flow. \emph{There is deliberately no QuickTables alignment key}: use native column types such as \texttt{columns/Material/.style=\{column type=l\}} when a specific alignment is required.
+
+\section{Convergence data: a running example}\label{sec:convergence}
+The supplied file \texttt{convergence.dat} records ten refinement levels, their degrees of freedom (DOF), two errors, a performance indicator and two previously computed diagnostic columns. The source comments mark it as a fictional 2008 example. Its logarithmic gradients and error quotients make it more representative than small demonstration tables.
+
+\subsection{Selecting and renaming columns}
+The native \texttt{columns} key chooses both order and visibility; individual \texttt{columns/<name>/.style} entries set display names and numeric formats. Scientific notation matters for errors spanning several orders of magnitude.
+\begin{qtexample}{convergence-basic}{Convergence data with selected columns}
+\quicktab[
+  columns={level,dof,error1,error2},
+  columns/dof/.style={int detect},
+  columns/error1/.style={sci,precision=2},
+  columns/error2/.style={sci,precision=2}
+]{convergence.dat}
+\end{qtexample}
+\begin{qtexample}{convergence-headings}{Custom headings for scientific quantities}
+\quicktab[
+  columns={level,dof,error1},
+  columns/level/.style={column name={Level}},
+  columns/dof/.style={column name={DOF},int detect},
+  columns/error1/.style={column name={$E_1$},sci,precision=2}
+]{convergence.dat}
+\end{qtexample}
+\subsection{Automatically detected types}
+For normal columns \texttt{mode=auto} recognizes decimal, signed and scientific-notation values. Text (including mixed text/numbers) is treated as a string. An identifier such as \texttt{001} is still numeric-looking; explicitly mark that column as \texttt{string type} if leading zeros matter. \texttt{mode=native} bypasses classification and uses native PGFPlotsTable behavior.
+\begin{qtexample}{types}{Numeric-looking identifiers and text}
+\quicktab[columns/Code/.style={string type,column type=l}]{Code Value
+001 0.025
+002 -4.1
+A03 5e2
+}
+\end{qtexample}
+\subsection{Column names with punctuation}
+The provided data contains the column \texttt{grad(log(dof),log(error2))}. The complete file can be typeset without changing the name. If listing this column explicitly, protect the embedded comma with an extra brace pair in \texttt{columns=\{...\}}. This requirement comes from native PGF comma-separated key syntax, not the data-file parser.
+\begin{qtexample}{punctuation}{Select a source column whose name contains a comma}
+\quicktab[
+  columns={level,{grad(log(dof),log(error2))}},
+  columns/level/.style={int detect}
+]{convergence.dat}
+\end{qtexample}
+
+\section{Calculated and preprocessed columns}\label{sec:calculate}
+There are two distinct operations. A \emph{calculated column} is new data derived from existing columns. A \emph{preprocessor} transforms an existing cell value before the numeric formatter runs. Both shortcuts delegate to native PGFPlotsTable methods.
+
+\subsection{Create a new column: \texttt{calc/<name>}}
+\begin{signature}
+\verb|calc/<name>={<PGF math expression>}| \quad Equivalent to native \texttt{create on use/<name>} with \texttt{create col/expr}.
+\end{signature}
+Use \texttt{\string\thisrow\{column\}} to access input values from the same row. The new column is included in \texttt{columns} and can be formatted like any other numeric column.
+\begin{qtexample}{calc-column}{Compute error per degree of freedom}
+\quicktab[
+  columns={level,dof,error1,per_dof},
+  calc/per_dof={\thisrow{error1}/\thisrow{dof}},
+  columns/error1/.style={sci,precision=2},
+  columns/per_dof/.style={column name={Error / DOF},sci,precision=2}
+]{convergence.dat}
+\end{qtexample}
+\subsection{Transform a displayed column: \texttt{preproc/<name>}}
+\begin{signature}
+\verb|preproc/<name>={<PGF math expression>}| \quad Equivalent to native \texttt{columns/<name>} preprocessing with \texttt{preproc/expr}.
+\end{signature}
+The special token \texttt{\#\#1} denotes the input cell value. Preprocessing does not rewrite the source table. It changes what is displayed and what subsequent numeric formatting receives.
+\begin{qtexample}{preprocess}{Convert an error to parts per million}
+\quicktab[
+  columns={level,error1},
+  preproc/error1={1e6*##1},
+  columns/error1/.style={column name={Error (ppm)},fixed,precision=2}
+]{convergence.dat}
+\end{qtexample}
+Calculation and preprocessing are not interchangeable. \texttt{calc} uses the values in the source dataset; preprocessing occurs later during typesetting. A calculated column does \emph{not} automatically use another column's displayed, preprocessed value. Both use PGF's numerical engine, which has finite precision and should not replace high-accuracy scientific data processing.
+
+\subsection{Advanced operations remain native}
+PGFPlotsTable already supplies quotient and log--log gradient generators. These are better suited than a custom mathematical expression when a quantity depends on adjacent rows. The first value is undefined because no previous row exists; here we display a dash.
+\begin{qtexample}{native-gradient}{Convergence slopes and error quotients (native PGFPlotsTable)}
+\quicktab[
+  columns={level,dof,slope,ratio},
+  create on use/slope/.style={create col/gradient loglog={dof}{error2}},
+  create on use/ratio/.style={create col/quotient={error1}},
+  columns/dof/.style={int detect},
+  columns/slope/.style={fixed,precision=2},
+  columns/ratio/.style={fixed,precision=2},
+  empty cells with={--}
+]{convergence.dat}
+\end{qtexample}
+This example intentionally retains the native keys. QuickTables should not create competing interfaces for every calculation already supported upstream.
+
+\section{Conditional formatting}\label{sec:conditions}
+Excel-like cell highlighting is useful for drawing attention to thresholds without redrawing an entire table. \texttt{format if/<column>} tests a numeric condition against the \emph{preprocessed but not yet formatted} cell value. For example, a small error can appear green while the source retains its original value.
+\begin{signature}
+\verb|format if/<column>={<comparison>}{bg=...,text=...,bold,italic}|
+\end{signature}
+Valid comparison operators are \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}, \texttt{==}, and \texttt{!=}. Background and text colors accept normal \texttt{xcolor} expressions. \texttt{bold} and \texttt{italic} are optional flags. Empty cells are ignored. No text-matching predicates or row-wide coloring are included in this release.
+\begin{qtexample}{condition-error}{Highlight errors below one thousandth}
+\quicktab[
+  columns={level,error1},
+  columns/error1/.style={sci,precision=2},
+  format if/error1={<0.001}{bg=green!16,text=green!45!black,bold}
+]{convergence.dat}
+\end{qtexample}
+\begin{qtexample}{condition-info}{Highlight large performance indicators}
+\quicktab[
+  columns={level,info},
+  format if/info={>40}{bg=orange!20,text=orange!55!black,bold}
+]{convergence.dat}
+\end{qtexample}
+Conditional backgrounds take precedence visually over the alternating stripes of \texttt{classic} for highlighted cells. Ordinary cells retain their theme. Multiple rules can be attached to a column; avoid overlapping rules if deterministic appearance is important.
+
+\section{Data bars}\label{sec:bars}
+A data bar replaces each numeric value in one column with a horizontal bar. Its width is normalized to the largest \emph{nonnegative} value in that column, computed once per table. This is intentionally a small in-cell comparison graphic, not an axis-based chart.
+\begin{signature}
+\verb|bar/<column>={color=...,width=...,height=...,show value=...,value position=...}|
+\end{signature}
+\subsection{Bars only}
+The compact form \texttt{bar/info} uses muted teal bars, 30\,mm maximum width and 1.5\,ex height. Zero produces an empty bar.
+\begin{qtexample}{bars-only}{Performance indicator shown as normalized bars}
+\quicktab[columns={level,dof,info},bar/info]{convergence.dat}
+\end{qtexample}
+\subsection{Show the value before the bar}
+With \texttt{show value=true}, the number is displayed in a fixed-width field. \texttt{value position=left} places it before the bar; the bar and number remain in the \emph{same table column}. The heading is centered over the full graphic column.
+\begin{qtexample}{bars-left}{Numerical value before each bar}
+\quicktab[
+  columns={level,info},
+  bar/info={color=qtaccent!65,width=29mm,height=1.4ex,
+    show value=true,value position=left}
+]{convergence.dat}
+\end{qtexample}
+\subsection{Show the value after the bar}
+\begin{qtexample}{bars-right}{Numerical value after each bar}
+\quicktab[
+  columns={level,info},
+  bar/info={color=qtaccent!65,width=29mm,
+    show value=true,value position=right,value width=12mm}
+]{convergence.dat}
+\end{qtexample}
+\subsection{Interpretation and limitations}
+The maximum length is proportional to the maximum input value, not to the maximum formatted string. Positive values are clamped to the interval from zero to one after normalization; negative values produce empty bars in this first implementation. All-zero columns contain only empty bars. Missing cells are left without a bar. The column heading stays centered even when numbers are shown. There is no overlay mode in v0.4.0.
+
+\section{Appearance themes}\label{sec:themes}
+Nine built-in themes share the same rendering code and inherit the surrounding document font unless overridden. The examples below deliberately modify \emph{only the theme}: no extra column-type options are used to make the grid look like a grid.
+\begin{qtexample}{theme-classic}{Classic (default): booktabs with light gray stripes}
+\quicktab[theme=classic,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-booktabs}{Booktabs: no stripes}
+\quicktab[theme=booktabs,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-plain}{Plain: single header separator}
+\quicktab[theme=plain,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-none}{None: no rules or row fills}
+\quicktab[theme=none,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-striped}{Striped: rows with a subtle header rule}
+\quicktab[theme=striped,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-lined}{Lined: separators between rows}
+\quicktab[theme=lined,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-grid}{Grid: vertical and horizontal rules from the theme}
+\quicktab[theme=grid,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-textbook}{Textbook: maroon header and tinted separators}
+\quicktab[theme=textbook,col sep=comma]{materials.csv}
+\end{qtexample}
+\begin{qtexample}{theme-modern}{Modern: muted blue-gray header}
+\quicktab[theme=modern,col sep=comma]{materials.csv}
+\end{qtexample}
+\subsection{Modify a theme locally}
+Start from a theme, then override only the appearance attributes you want. List \texttt{theme=...} before the overrides so the theme supplies defaults without replacing them afterwards.
+\begin{qtexample}{theme-customize}{Custom teal header and fine row separators}
+\quicktab[
+  theme=classic,col sep=comma,
+  header color=qtaccent!15,header text color=qtaccent,
+  even row color=qtaccent!7,
+  row rules=true,row rule color=qtaccent!20,
+  row rule width=.3pt
+]{materials.csv}
+\end{qtexample}
+
+\section{Command and key reference}\label{sec:reference}
+\begin{signature}
+\verb|\quicktab[options]{data}| \quad Typeset a non-floating table.\\
+\verb|\quicktable[placement][options]{data}| \quad Typeset a floating table.\\
+\verb|\qtread[read-options]{data}\macro| \quad Native data reader alias.\\
+\verb|\qtset{options}| \quad Set persistent QuickTables defaults.
+\end{signature}
+\begin{editorialtable}
+\begin{longtable}{@{}p{.31\linewidth}p{.61\linewidth}@{}}
+\toprule \TableHead \textbf{QuickTables key} & \textbf{Purpose}\\\midrule\endhead
+\texttt{theme=...} & Select \texttt{classic}, \texttt{booktabs}, \texttt{plain}, \texttt{none}, \texttt{striped}, \texttt{lined}, \texttt{grid}, \texttt{textbook}, or \texttt{modern}.\\\TableRule
+\TableStripe\texttt{mode=auto|native} & Classify ordinary input columns automatically or leave classification to PGFPlotsTable.\\\TableRule
+\texttt{caption, label} & Float metadata for \texttt{\string\quicktable}.\\\TableRule
+\TableStripe\texttt{striped} & Enable or disable alternating backgrounds.\\\TableRule
+\texttt{header color, header text color, row text color} & Specify header fill, header ink and body ink. Use \texttt{none} for no fill.\\\TableRule
+\TableStripe\texttt{odd row color, even row color} & Configure alternating body backgrounds.\\\TableRule
+\texttt{top rule, header rule, bottom rule, row rules, vertical rules} & Set visibility of primary and internal rules.\\\TableRule
+\TableStripe\texttt{rule color, row rule color, rule width, row rule width} & Configure main and internal rule colors and thicknesses.\\\TableRule
+\texttt{header font, font family, row stretch, column padding} & Optional local typography and spacing overrides.\\\TableRule
+\TableStripe\texttt{calc/<column>} & New computed column; native \texttt{create col/expr}.\\\TableRule
+\texttt{preproc/<column>} & Transform existing cell values; native \texttt{preproc/expr}.\\\TableRule
+\TableStripe\texttt{format if/<column>} & Numeric threshold with optional background, text and font emphasis.\\\TableRule
+\texttt{bar/<column>} & Replace numeric cells with normalized horizontal bars.\\\bottomrule
+\end{longtable}
+\end{editorialtable}
+\textbf{Not QuickTables keys:} \texttt{columns}, \texttt{col sep}, \texttt{row sep}, \texttt{precision}, \texttt{sci}, \texttt{fixed}, \texttt{int detect}, \texttt{column name}, \texttt{string type}, \texttt{column type}, \texttt{create on use}, \texttt{create col/gradient loglog}, and \texttt{create col/quotient} are provided by PGFPlotsTable.
+
+\subsection{Data-bar options}
+\begin{editorialtable}
+\begin{tabular}{@{}p{.30\linewidth}p{.61\linewidth}@{}}
+\toprule \TableHead \textbf{Option} & \textbf{Default and effect}\\\midrule
+\texttt{color} & \texttt{teal!55}: bar ink.\\\TableRule
+\TableStripe\texttt{width} & \texttt{30mm}: maximum bar length.\\\TableRule
+\texttt{height} & \texttt{1.5ex}: bar height.\\\TableRule
+\TableStripe\texttt{show value} & \texttt{false}: hide the number; \texttt{true}: display beside bar.\\\TableRule
+\texttt{value position} & \texttt{right}: number after the bar; \texttt{left}: before.\\\TableRule
+\TableStripe\texttt{value width} & \texttt{12mm}: fixed numerical label width.\\\bottomrule
+\end{tabular}
+\end{editorialtable}
+
+\section{Customization and interoperability}\label{sec:customize}
+Native PGFPlotsTable styles remain available alongside all shortcuts. For example, force a categorical ID to the left without an additional QuickTables alignment API:
+\begin{qtexample}{native-column-style}{Explicit native per-column formatting}
+\quicktab[
+  columns={Material,Temperature,Density},col sep=comma,
+  columns/Material/.style={string type,column type=l},
+  columns/Temperature/.style={int detect},
+  columns/Density/.style={fixed,precision=2}
+]{materials.csv}
+\end{qtexample}
+\subsection{Define a theme with native styles}
+\texttt{\string\qtset} appends to the global QuickTables style. Custom theme definitions use native PGF keys, not a new theme registry.
+\begin{qtexample}{custom-theme}{A reusable theme derived from classic}
+\qtset{quicktables/themes/myteal/.style={
+  quicktables/themes/classic,
+  header color=qtaccent!12,
+  row rules=true,
+  row rule color=qtaccent!18}}
+\quicktab[theme=myteal,col sep=comma]{materials.csv}
+\end{qtexample}
+Local QuickTables settings are grouped, so they do not change unrelated native \texttt{\string\pgfplotstabletypeset} calls. The underlying data may also be reused by native PGFPlots and QuickPlots commands. Explicit native column styles take precedence over automatic classification; however, two independently defined cell postprocessors may be sensitive to declaration order. Favor simple, non-overlapping rules.
+
+\section{Troubleshooting and reproducibility}\label{sec:troubleshooting}
+\textbf{Unrecognized columns.} Check the file delimiter (\texttt{col sep=comma} for CSV), punctuation in headings, and the \texttt{columns} selection. A comma inside a selected name must be protected by braces.\\
+\textbf{Unexpected numeric IDs.} Use \texttt{string type} for identifiers such as \texttt{001}.\\
+\textbf{Unexpected mathematical values.} \texttt{calc} creates source-derived columns while \texttt{preproc} changes displayed values later. Use higher-precision software upstream when the underlying calculation requires it.\\
+\textbf{Empty or negative data bars.} v0.4.0 supports nonnegative bars; empty values produce no bar and negatives are clamped to zero.\\
+\textbf{Missing custom colors.} Define nonstandard colors with \texttt{xcolor} in the document preamble.\\
+\textbf{Fonts.} Theme fonts default to the document family, not to the manual's editorial font.
+
+\subsection{Rebuild the PDF and HTML}\label{sec:build}
+All material is distributed in \texttt{docs/}. From that directory, with the parent directory on TeX's search path, run:
+\begin{verbatim}
+export TEXINPUTS=..:
+pdflatex manual.tex
+pdflatex manual.tex
+lwarpmk html
+lwarpmk limages
+\end{verbatim}
+Lwarp creates the HTML and SVG examples from the same \texttt{manual.tex} source. The supplied \texttt{editorial.sty}, \texttt{editorial.css}, and \texttt{editorial.js} implement the shared editorial visual identity (with muted teal substituted for red). The published \texttt{docs/} folder works with GitHub Pages' branch-based \texttt{/docs} option; no custom action is required.
+
+\subsection{Scope and further reading}
+The package is deliberately a thin layer on top of PGFPlotsTable. It does not attempt spreadsheet editing, arbitrary text predicates, Excel-style multicolor scales or negative-value diverging bars. Consult \href{https://tikz.dev/pgfplots/pgfplotstable-data-processing}{PGFPlotsTable data processing} and \href{https://tikz.dev/pgfplots/pgfplotstable-createcol}{generating columns} for detailed native capabilities.
+\end{document}

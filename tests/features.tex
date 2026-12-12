@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage{quicktables}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\quicktab[columns={level,dof,error1,per_dof},calc/per_dof={\thisrow{error1}/\thisrow{dof}},
+ columns/per_dof/.style={column name={per DOF},sci,precision=2}]{tests/convergence.dat}
+\par\quicktab[columns={level,error1},preproc/error1={1e6*##1}]{tests/convergence.dat}
+\par\quicktab[columns={level,error1,info},format if/error1={<0.001}{bg=green!15,text=green!45!black,bold},
+ format if/info={>40}{bg=orange!20,italic}]{tests/convergence.dat}
+\par\quicktab[columns={level,info},bar/info]{tests/convergence.dat}
+\par\quicktab[columns={level,info},bar/info={show value=true,value position=left,width=20mm,color=blue!50}]{tests/convergence.dat}
+\par\quicktab[columns={level,info},bar/info={show value=true,value position=right,value width=12mm}]{tests/convergence.dat}
+\par\quicktab[mode=native,bar/info={show value=true}]{level info
+1 2
+2 5
+}
+\end{document}

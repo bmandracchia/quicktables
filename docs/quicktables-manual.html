@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8" />
+<meta name="generator" content="LaTeX Lwarp package" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>quicktables v0.4.0 – User manual and reference</title>
+<link rel="stylesheet" type="text/css" href="editorial.css" />
+</head>
+<body>
+
+
+<div class="bodywithoutsidetoc">
+
+
+<main class="bodycontainer">
+
+
+<section class="textbody">
+
+<a id="manual-autofile-0"></a>
+
+<a id="manual-autopage-1"></a>
+<div class="titlepage">
+
+<p>
+QUICKTABLES / USER MANUAL AND REFERENCE
+</p>
+
+<p>
+Manual for the<br />
+<br />
+quicktables library
+</p>
+
+<p>
+Concise scientific tables with PGFPlotsTable
+</p>
+
+<p>
+Version 0.4.0 – 12 December 2026
+</p>
+
+<p>
+Publication-ready tables from inline or external data, reusable themes, calculated columns, conditional formatting and compact data bars. A lightweight interface to PGFPlotsTable, not a replacement for it.
+</p>
+
+<p>
+<a href="manual.pdf" target="_blank" >PDF edition</a>
+</p>
+<!--
+...... section Contents ......
+-->
+<h4 id="autosec-3">Contents</h4>
+<a id="manual-autopage-3"></a>
+
+
+
+<nav class="toc">
+
+<p>
+<a href="quicktables-manual.html#autosec-4" class="tocsection" >
+<span class="sectionnumber">1</span>&#x2003;Introduction</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-7" class="tocsection" >
+<span class="sectionnumber">2</span>&#x2003;Quick start</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-22" class="tocsection" >
+<span class="sectionnumber">3</span>&#x2003;Convergence data: a running example</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-38" class="tocsection" >
+<span class="sectionnumber">4</span>&#x2003;Calculated and preprocessed columns</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-51" class="tocsection" >
+<span class="sectionnumber">5</span>&#x2003;Conditional formatting</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-58" class="tocsection" >
+<span class="sectionnumber">6</span>&#x2003;Data bars</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-72" class="tocsection" >
+<span class="sectionnumber">7</span>&#x2003;Appearance themes</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-104" class="tocsection" >
+<span class="sectionnumber">8</span>&#x2003;Command and key reference</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-108" class="tocsection" >
+<span class="sectionnumber">9</span>&#x2003;Customization and interoperability</a>
+</p>
+
+
+<p>
+<a href="quicktables-manual.html#autosec-116" class="tocsection" >
+<span class="sectionnumber">10</span>&#x2003;Troubleshooting and reproducibility</a>
+</p>
+</nav>
+
+</div>
+<!--
+...... section Introduction ......
+-->
+<h4 id="autosec-4"><span class="sectionnumber">1&#x2003;</span>Introduction</h4>
+<a id="manual-autopage-4"></a>
+
+
+<a id="sec:introduction"></a>
+
+<p>
+A scientific table should make its data easy to compare without requiring a page of formatting commands. <b>quicktables</b> adds three capabilities to the mature PGFPlotsTable system: a concise table interface, coordinated appearance themes, and small shortcuts for
+common operations such as data bars and conditional colors. PGFPlotsTable remains responsible for reading input, creating columns, mathematical evaluation and number formatting.
+</p>
+
+<p>
+This manual begins with ordinary files and progresses to the ten-level convergence dataset used throughout the reference. Every boxed example presents <em>the actual LaTeX source followed by its compiled table</em>. Downloadable stand-alone files are generated from
+the same example bodies. All scientific quantities and measurements here are illustrative, not experimental observations.
+</p>
+<!--
+...... subsection Installation and first document ......
+-->
+<h5 id="autosec-5"><span class="sectionnumber">1.1&#x2003;</span>Installation and first document</h5>
+<a id="manual-autopage-5"></a>
+
+
+<p>
+Place <kbd>quicktables.sty</kbd> and <kbd>quicktables-themes.code.tex</kbd> beside your main <kbd>.tex</kbd> file or install both in a local TEXMF tree. The package requires PGFPlotsTable, booktabs, colortbl and a reasonably recent LaTeX format. It works
+with pdfLaTeX and LuaLaTeX and does not require shell escape.
+</p>
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #426E6B; background:      #F5F4F1; "
+>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<span class="verb">\usepackage{quicktables}</span> &#x2003;Package entry point. The default theme is <kbd>classic</kbd> and the default data mode is <kbd>auto</kbd>.
+</p>
+</div>
+
+</div>
+<pre class="verbatim">
+\documentclass{article}
+\usepackage{quicktables}
+\begin{document}
+  \quicktab[col sep=comma]{materials.csv}
+\end{document}
+
+</pre>
+
+<p>
+The upstream <a href="https://tikz.dev/pgfplots/pgfplotstable" target="_blank" >PGFPlotsTable reference</a> documents the native operations; this manual labels them as native rather than claiming them as QuickTables inventions.
+</p>
+<!--
+...... section Quick start ......
+-->
+<h4 id="autosec-7"><span class="sectionnumber">2&#x2003;</span>Quick start</h4>
+<a id="manual-autopage-7"></a>
+
+
+<a id="sec:quick-start"></a>
+<!--
+...... subsection External data: one command ......
+-->
+<h5 id="autosec-8"><span class="sectionnumber">2.1&#x2003;</span>External data: one command</h5>
+<a id="manual-autopage-8"></a>
+
+
+<p>
+For comma-separated files set the native <kbd>col sep=comma</kbd>. In automatic mode text is left-aligned, while numeric fields are right-aligned. The <kbd>classic</kbd> theme adds a pale-gray stripe to the data rows, without coloring the header.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:         #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:          1px solid #D6D3CB; background:      #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – First table with the default classic theme
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/first-table.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[col sep=comma,precision=3]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-1"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500     0.512        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-1.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Inline data ......
+-->
+<h5 id="autosec-12"><span class="sectionnumber">2.2&#x2003;</span>Inline data</h5>
+<a id="manual-autopage-12"></a>
+
+
+<p>
+Inline whitespace-separated rows work without a separate <kbd>tabular</kbd> environment. Keep each data row on its own line. For explicit <kbd>\\</kbd> row separators use PGFPlotsTable’s native <kbd>row sep</kbd> option.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:       #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:        1px solid #D6D3CB; background:     #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Inline mixed text and numbers
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/inline-data.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab{Material Density Viscosity
+Lithium 0.512 0.45
+Lead 10.660 1.82
+Tin 6.990 1.65
+}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-2"
+    class="lateximagesource"
+><!--
+Material   Density   Viscosity
+Lithium       0.51        0.45
+Lead         10.66        1.82
+Tin           6.99        1.65
+--><img
+    src="manual-images/image-2.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Reusable data: \qtread ......
+-->
+<h5 id="autosec-16"><span class="sectionnumber">2.3&#x2003;</span>Reusable data: <kbd>\qtread</kbd></h5>
+<a id="manual-autopage-16"></a>
+
+
+<p>
+<kbd>\qtread</kbd> is a direct alias of native <kbd>\pgfplotstableread</kbd>. Read a file once and reuse the table in multiple displays, charts or data transformations. No additional QuickTables data structure is created.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:           #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:           1px solid #D6D3CB; background:     #F5F4F1; color:     #242526; "
+>
+
+<p>
+Example – Read once, display selected columns
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/reusable.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\qtread[col sep=comma]{materials.csv}\mydata
+\quicktab[columns={Material,Density},precision=2]{\mydata}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-3"
+    class="lateximagesource"
+><!--
+Material   Density
+Lithium       0.51
+Lead         10.66
+Tin           6.99
+Gallium       6.09
+--><img
+    src="manual-images/image-3.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Floating tables ......
+-->
+<h5 id="autosec-20"><span class="sectionnumber">2.4&#x2003;</span>Floating tables</h5>
+<a id="manual-autopage-20"></a>
+
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #426E6B; background:     #F5F4F1; "
+>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<span class="verb">\quicktable[placement][options]{data}</span> &#x2003;Wraps the same renderer in LaTeX’s <kbd>table</kbd> environment.
+</p>
+</div>
+
+</div>
+
+<p>
+For example, the following creates a numbered float:
+</p>
+<pre class="verbatim">
+\quicktable[htbp][
+ caption={Density data},label=tab:dens,col sep=comma
+]{materials.csv}
+
+</pre>
+
+<p>
+Omit the placement bracket for <kbd>htbp</kbd>; caption and label are optional. The float is centered as in the usual LaTeX <kbd>table</kbd> environment. A non-floating <kbd>\quicktab</kbd> stays in the surrounding text flow. <em>There is deliberately no
+QuickTables alignment key</em>: use native column types such as <kbd>columns/Material/.style={column type=l}</kbd> when a specific alignment is required.
+</p>
+<!--
+...... section Convergence data: a running example ......
+-->
+<h4 id="autosec-22"><span class="sectionnumber">3&#x2003;</span>Convergence data: a running example</h4>
+<a id="manual-autopage-22"></a>
+
+
+<a id="sec:convergence"></a>
+
+<p>
+The supplied file <kbd>convergence.dat</kbd> records ten refinement levels, their degrees of freedom (DOF), two errors, a performance indicator and two previously computed diagnostic columns. The source comments mark it as a fictional 2008 example. Its logarithmic
+gradients and error quotients make it more representative than small demonstration tables.
+</p>
+<!--
+...... subsection Selecting and renaming columns ......
+-->
+<h5 id="autosec-23"><span class="sectionnumber">3.1&#x2003;</span>Selecting and renaming columns</h5>
+<a id="manual-autopage-23"></a>
+
+
+<p>
+The native <kbd>columns</kbd> key chooses both order and visibility; individual <kbd>columns/<name>/.style</kbd> entries set display names and numeric formats. Scientific notation matters for errors spanning several orders of magnitude.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:         #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:         1px solid #D6D3CB; background:      #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Convergence data with selected columns
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/convergence-basic.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,dof,error1,error2},
+  columns/dof/.style={int detect},
+  columns/error1/.style={sci,precision=2},
+  columns/error2/.style={sci,precision=2}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-4"
+    class="lateximagesource"
+><!--
+level        dof       error1        error2
+   1           4     2.5 · 10−1   7.58 · 10−1
+                            −2
+   2          16    6.25 · 10        5 · 10−1
+   3          64    1.56 · 10−2   2.87 · 10−1
+   4         256    3.91 · 10−3   1.44 · 10−1
+   5       1,024    9.77 · 10−4   4.42 · 10−2
+   6       4,096    2.44 · 10−4    1.7 · 10−2
+   7      16,384     6.1 · 10−5    8.2 · 10−3
+   8      65,536    1.53 · 10−5   3.91 · 10−3
+   9     262,144    3.81 · 10−6   1.95 · 10−3
+  10    1,048,576   9.54 · 10−7   9.77 · 10−4
+--><img
+    src="manual-images/image-4.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:          1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Custom headings for scientific quantities
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/convergence-headings.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,dof,error1},
+  columns/level/.style={column name={Level}},
+  columns/dof/.style={column name={DOF},int detect},
+  columns/error1/.style={column name={$E_1$},sci,precision=2}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-5"
+    class="lateximagesource"
+><!--
+Level      DOF              E1
+    1          4     2.5 · 10−1
+    2         16    6.25 · 10−2
+    3         64    1.56 · 10−2
+    4        256    3.91 · 10−3
+    5      1,024    9.77 · 10−4
+    6      4,096    2.44 · 10−4
+    7     16,384     6.1 · 10−5
+    8     65,536    1.53 · 10−5
+    9    262,144    3.81 · 10−6
+   10   1,048,576   9.54 · 10−7
+--><img
+    src="manual-images/image-5.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Automatically detected types ......
+-->
+<h5 id="autosec-30"><span class="sectionnumber">3.2&#x2003;</span>Automatically detected types</h5>
+<a id="manual-autopage-30"></a>
+
+
+<p>
+For normal columns <kbd>mode=auto</kbd> recognizes decimal, signed and scientific-notation values. Text (including mixed text/numbers) is treated as a string. An identifier such as <kbd>001</kbd> is still numeric-looking; explicitly mark that column as <kbd>string
+type</kbd> if leading zeros matter. <kbd>mode=native</kbd> bypasses classification and uses native PGFPlotsTable behavior.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:           1px solid #D6D3CB; background:     #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Numeric-looking identifiers and text
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/types.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[columns/Code/.style={string type,column type=l}]{Code Value
+001 0.025
+002 -4.1
+A03 5e2
+}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-6"
+    class="lateximagesource"
+><!--
+Code      Value
+001    2.5 · 10−2
+002         −4.1
+A03          500
+--><img
+    src="manual-images/image-6.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Column names with punctuation ......
+-->
+<h5 id="autosec-34"><span class="sectionnumber">3.3&#x2003;</span>Column names with punctuation</h5>
+<a id="manual-autopage-34"></a>
+
+
+<p>
+The provided data contains the column <kbd>grad(log(dof),log(error2))</kbd>. The complete file can be typeset without changing the name. If listing this column explicitly, protect the embedded comma with an extra brace pair in <kbd>columns={...}</kbd>. This
+requirement comes from native PGF comma-separated key syntax, not the data-file parser.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:       #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:        1px solid #D6D3CB; background:     #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Select a source column whose name contains a comma
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/punctuation.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,{grad(log(dof),log(error2))}},
+  columns/level/.style={int detect}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-7"
+    class="lateximagesource"
+><!--
+level   grad(log(dof),log(error2))
+   1                            0
+   2                         −0.3
+   3                         −0.4
+   4                         −0.5
+   5                        −0.85
+   6                        −0.69
+   7                        −0.52
+   8                        −0.54
+   9                         −0.5
+  10                         −0.5
+--><img
+    src="manual-images/image-7.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... section Calculated and preprocessed columns ......
+-->
+<h4 id="autosec-38"><span class="sectionnumber">4&#x2003;</span>Calculated and preprocessed columns</h4>
+<a id="manual-autopage-38"></a>
+
+
+<a id="sec:calculate"></a>
+
+<p>
+There are two distinct operations. A <em>calculated column</em> is new data derived from existing columns. A <em>preprocessor</em> transforms an existing cell value before the numeric formatter runs. Both shortcuts delegate to native PGFPlotsTable methods.
+</p>
+<!--
+...... subsection Create a new column: calc/<name> ......
+-->
+<h5 id="autosec-39"><span class="sectionnumber">4.1&#x2003;</span>Create a new column: <kbd>calc/<name></kbd></h5>
+<a id="manual-autopage-39"></a>
+
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #426E6B; background:          #F5F4F1; "
+>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<span class="verb">calc/<name>={<PGF math expression>}</span> &#x2003;Equivalent to native <kbd>create on use/<name></kbd> with <kbd>create col/expr</kbd>.
+</p>
+</div>
+
+</div>
+
+<p>
+Use <kbd>\thisrow{column}</kbd> to access input values from the same row. The new column is included in <kbd>columns</kbd> and can be formatted like any other numeric column.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:              1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Compute error per degree of freedom
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/calc-column.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,dof,error1,per_dof},
+  calc/per_dof={\thisrow{error1}/\thisrow{dof}},
+  columns/error1/.style={sci,precision=2},
+  columns/per_dof/.style={column name={Error / DOF},sci,precision=2}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-8"
+    class="lateximagesource"
+><!--
+level         dof       error1        Error / DOF
+   1            4     2.5 · 10−1       6.25 · 10−2
+                                 −2
+   2           16    6.25 · 10         3.91 · 10−3
+   3           64    1.56 · 10−2       2.44 · 10−4
+   4          256    3.91 · 10−3       1.53 · 10−5
+   5        1,024    9.77 · 10−4       9.54 · 10−7
+   6        4,096    2.44 · 10−4       5.96 · 10−8
+   7       16,384     6.1 · 10−5       3.73 · 10−9
+   8       65,536    1.53 · 10−5       2.33 · 10−10
+   9    2.62 · 105   3.81 · 10−6       1.46 · 10−11
+  10    1.05 · 106   9.54 · 10−7       9.09 · 10−13
+--><img
+    src="manual-images/image-8.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Transform a displayed column: preproc/<name> ......
+-->
+<h5 id="autosec-43"><span class="sectionnumber">4.2&#x2003;</span>Transform a displayed column: <kbd>preproc/<name></kbd></h5>
+<a id="manual-autopage-43"></a>
+
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #426E6B; background:          #F5F4F1; "
+>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<span class="verb">preproc/<name>={<PGF math expression>}</span> &#x2003;Equivalent to native <kbd>columns/<name></kbd> preprocessing with <kbd>preproc/expr</kbd>.
+</p>
+</div>
+
+</div>
+
+<p>
+The special token <kbd>##1</kbd> denotes the input cell value. Preprocessing does not rewrite the source table. It changes what is displayed and what subsequent numeric formatting receives.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:           1px solid #D6D3CB; background:     #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Convert an error to parts per million
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/preprocess.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,error1},
+  preproc/error1={1e6*##1},
+  columns/error1/.style={column name={Error (ppm)},fixed,precision=2}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-9"
+    class="lateximagesource"
+><!--
+level   Error (ppm)
+   1           0.25
+   2           0.06
+   3           0.02
+   4              0
+   5              0
+   6              0
+   7              0
+   8              0
+   9              0
+  10              0
+--><img
+    src="manual-images/image-9.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+<p>
+Calculation and preprocessing are not interchangeable. <kbd>calc</kbd> uses the values in the source dataset; preprocessing occurs later during typesetting. A calculated column does <em>not</em> automatically use another column’s displayed, preprocessed value. Both
+use PGF’s numerical engine, which has finite precision and should not replace high-accuracy scientific data processing.
+</p>
+<!--
+...... subsection Advanced operations remain native ......
+-->
+<h5 id="autosec-47"><span class="sectionnumber">4.3&#x2003;</span>Advanced operations remain native</h5>
+<a id="manual-autopage-47"></a>
+
+
+<p>
+PGFPlotsTable already supplies quotient and log–log gradient generators. These are better suited than a custom mathematical expression when a quantity depends on adjacent rows. The first value is undefined because no previous row exists; here we display a dash.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:           1px solid #D6D3CB; background:    #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Convergence slopes and error quotients (native PGFPlotsTable)
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/native-gradient.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,dof,slope,ratio},
+  create on use/slope/.style={create col/gradient loglog={dof}{error2}},
+  create on use/ratio/.style={create col/quotient={error1}},
+  columns/dof/.style={int detect},
+  columns/slope/.style={fixed,precision=2},
+  columns/ratio/.style={fixed,precision=2},
+  empty cells with={--}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-10"
+    class="lateximagesource"
+><!--
+level        dof    slope   ratio
+   1           4      –      –
+   2          16    −0.3     4
+   3          64    −0.4     4
+   4         256    −0.5     4
+   5       1,024    −0.85    4
+   6       4,096    −0.69    4
+   7      16,384    −0.52    4
+   8      65,536    −0.54    4
+   9     262,144    −0.5     4
+  10    1,048,576   −0.5     4
+--><img
+    src="manual-images/image-10.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+<p>
+This example intentionally retains the native keys. QuickTables should not create competing interfaces for every calculation already supported upstream.
+</p>
+<!--
+...... section Conditional formatting ......
+-->
+<h4 id="autosec-51"><span class="sectionnumber">5&#x2003;</span>Conditional formatting</h4>
+<a id="manual-autopage-51"></a>
+
+
+<a id="sec:conditions"></a>
+
+<p>
+Excel-like cell highlighting is useful for drawing attention to thresholds without redrawing an entire table. <kbd>format if/<column></kbd> tests a numeric condition against the <em>preprocessed but not yet formatted</em> cell value. For example, a small error can appear
+green while the source retains its original value.
+</p>
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #426E6B; background:          #F5F4F1; "
+>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<span class="verb">format if/<column>={<comparison>}{bg=...,text=...,bold,italic}</span>
+</p>
+</div>
+
+</div>
+
+<p>
+Valid comparison operators are <kbd><</kbd>, <kbd><=</kbd>, <kbd>></kbd>, <kbd>>=</kbd>, <kbd>==</kbd>, and <kbd>!=</kbd>. Background and text colors accept normal <kbd>xcolor</kbd> expressions. <kbd>bold</kbd> and <kbd>italic</kbd> are optional flags.
+Empty cells are ignored. No text-matching predicates or row-wide coloring are included in this release.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:              1px solid #D6D3CB; background:   #F5F4F1; color:     #242526; "
+>
+
+<p>
+Example – Highlight errors below one thousandth
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/condition-error.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,error1},
+  columns/error1/.style={sci,precision=2},
+  format if/error1={&lt;0.001}{bg=green!16,text=green!45!black,bold}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-11"
+    class="lateximagesource"
+><!--
+level      error1
+   1     2.5 · 10−1
+   2    6.25 · 10−2
+   3    1.56 · 10−2
+   4    3.91 · 10−3
+   5    9.77 · 10−4
+   6    2.44 · 10−4
+   7     6.1 · 10−5
+   8    1.53 · 10−5
+   9    3.81 · 10−6
+  10    9.54 · 10−7
+--><img
+    src="manual-images/image-11.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:           1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Highlight large performance indicators
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/condition-info.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,info},
+  format if/info={&gt;40}{bg=orange!20,text=orange!55!black,bold}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-12"
+    class="lateximagesource"
+><!--
+level   info
+   1     48
+   2     25
+   3     41
+   4      8
+   5     22
+   6     46
+   7     40
+   8     48
+   9     33
+  10      2
+--><img
+    src="manual-images/image-12.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+<p>
+Conditional backgrounds take precedence visually over the alternating stripes of <kbd>classic</kbd> for highlighted cells. Ordinary cells retain their theme. Multiple rules can be attached to a column; avoid overlapping rules if deterministic appearance is important.
+</p>
+<!--
+...... section Data bars ......
+-->
+<h4 id="autosec-58"><span class="sectionnumber">6&#x2003;</span>Data bars</h4>
+<a id="manual-autopage-58"></a>
+
+
+<a id="sec:bars"></a>
+
+<p>
+A data bar replaces each numeric value in one column with a horizontal bar. Its width is normalized to the largest <em>nonnegative</em> value in that column, computed once per table. This is intentionally a small in-cell comparison graphic, not an axis-based chart.
+</p>
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #426E6B; background:          #F5F4F1; "
+>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<span class="verb">bar/<column>={color=...,width=...,height=...,show value=...,value position=...}</span>
+</p>
+</div>
+
+</div>
+<!--
+...... subsection Bars only ......
+-->
+<h5 id="autosec-59"><span class="sectionnumber">6.1&#x2003;</span>Bars only</h5>
+<a id="manual-autopage-59"></a>
+
+
+<p>
+The compact form <kbd>bar/info</kbd> uses muted teal bars, 30&#x202f;mm maximum width and 1.5&#x202f;ex height. Zero produces an empty bar.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:          1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Performance indicator shown as normalized bars
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/bars-only.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[columns={level,dof,info},bar/info]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-13"
+    class="lateximagesource"
+><!--
+level         dof    info
+   1            4
+   2           16
+   3           64
+   4          256
+   5        1,024
+   6        4,096
+   7       16,384
+   8       65,536
+   9    2.62 · 105
+  10    1.05 · 106
+--><img
+    src="manual-images/image-13.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Show the value before the bar ......
+-->
+<h5 id="autosec-63"><span class="sectionnumber">6.2&#x2003;</span>Show the value before the bar</h5>
+<a id="manual-autopage-63"></a>
+
+
+<p>
+With <kbd>show value=true</kbd>, the number is displayed in a fixed-width field. <kbd>value position=left</kbd> places it before the bar; the bar and number remain in the <em>same table column</em>. The heading is centered over the full graphic column.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:        #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:        1px solid #D6D3CB; background:     #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Numerical value before each bar
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/bars-left.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,info},
+  bar/info={color=qtaccent!65,width=29mm,height=1.4ex,
+    show value=true,value position=left}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-14"
+    class="lateximagesource"
+><!--
+level        info
+   1    48
+   2    25
+   3    41
+   4     8
+   5    22
+   6    46
+   7    40
+   8    48
+   9    33
+  10     2
+--><img
+    src="manual-images/image-14.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Show the value after the bar ......
+-->
+<h5 id="autosec-67"><span class="sectionnumber">6.3&#x2003;</span>Show the value after the bar</h5>
+<a id="manual-autopage-67"></a>
+
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:           #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:           1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Numerical value after each bar
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/bars-right.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={level,info},
+  bar/info={color=qtaccent!65,width=29mm,
+    show value=true,value position=right,value width=12mm}
+]{convergence.dat}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-15"
+    class="lateximagesource"
+><!--
+level   info
+   1           48
+   2           25
+   3           41
+   4           8
+   5           22
+   6           46
+   7           40
+   8           48
+   9           33
+  10           2
+--><img
+    src="manual-images/image-15.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Interpretation and limitations ......
+-->
+<h5 id="autosec-71"><span class="sectionnumber">6.4&#x2003;</span>Interpretation and limitations</h5>
+<a id="manual-autopage-71"></a>
+
+
+<p>
+The maximum length is proportional to the maximum input value, not to the maximum formatted string. Positive values are clamped to the interval from zero to one after normalization; negative values produce empty bars in this first implementation. All-zero columns
+contain only empty bars. Missing cells are left without a bar. The column heading stays centered even when numbers are shown. There is no overlay mode in v0.4.0.
+</p>
+<!--
+...... section Appearance themes ......
+-->
+<h4 id="autosec-72"><span class="sectionnumber">7&#x2003;</span>Appearance themes</h4>
+<a id="manual-autopage-72"></a>
+
+
+<a id="sec:themes"></a>
+
+<p>
+Nine built-in themes share the same rendering code and inherit the surrounding document font unless overridden. The examples below deliberately modify <em>only the theme</em>: no extra column-type options are used to make the grid look like a grid.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:          #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:          1px solid #D6D3CB; background:     #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Classic (default): booktabs with light gray stripes
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-classic.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=classic,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-16"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-16.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:       #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:       1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Booktabs: no stripes
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-booktabs.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=booktabs,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-17"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-17.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:    #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:    1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Plain: single header separator
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-plain.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=plain,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-18"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-18.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:   #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:    1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – None: no rules or row fills
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-none.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=none,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-19"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51       0.45
+Lead               650     10.66       1.82
+Tin                600      6.99       1.65
+Gallium            373      6.09       1.37
+--><img
+    src="manual-images/image-19.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:      #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:      1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Striped: rows with a subtle header rule
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-striped.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=striped,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-20"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-20.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:    #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:    1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Lined: separators between rows
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-lined.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=lined,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-21"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-21.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:        #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:        1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Grid: vertical and horizontal rules from the theme
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-grid.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=grid,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-22"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-22.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:        #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:        1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Textbook: maroon header and tinted separators
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-textbook.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=textbook,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-23"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-23.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:     #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:     1px solid #D6D3CB; background:   #F5F4F1; color:   #242526; "
+>
+
+<p>
+Example – Modern: muted blue-gray header
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-modern.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[theme=modern,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-24"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-24.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Modify a theme locally ......
+-->
+<h5 id="autosec-100"><span class="sectionnumber">7.1&#x2003;</span>Modify a theme locally</h5>
+<a id="manual-autopage-100"></a>
+
+
+<p>
+Start from a theme, then override only the appearance attributes you want. List <kbd>theme=...</kbd> before the overrides so the theme supplies defaults without replacing them afterwards.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:         #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:         1px solid #D6D3CB; background:      #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Custom teal header and fine row separators
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/theme-customize.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  theme=classic,col sep=comma,
+  header color=qtaccent!15,header text color=qtaccent,
+  even row color=qtaccent!7,
+  row rules=true,row rule color=qtaccent!20,
+  row rule width=.3pt
+]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-25"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-25.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... section Command and key reference ......
+-->
+<h4 id="autosec-104"><span class="sectionnumber">8&#x2003;</span>Command and key reference</h4>
+<a id="manual-autopage-104"></a>
+
+
+<a id="sec:reference"></a>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #426E6B; background:     #F5F4F1; "
+>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<span class="verb">\quicktab[options]{data}</span> &#x2003;Typeset a non-floating table.<br />
+<span class="verb">\quicktable[placement][options]{data}</span> &#x2003;Typeset a floating table.<br />
+<span class="verb">\qtread[read-options]{data}\macro</span> &#x2003;Native data reader alias.<br />
+<span class="verb">\qtset{options}</span> &#x2003;Set persistent QuickTables defaults.
+</p>
+</div>
+
+</div>
+
+<figure id="autoid-1" class="table ">
+<table>
+<tr style="display:none"><th>.</th></tr>
+
+<tr class="tbrule">
+<td class="tdp">
+<p>
+<b>QuickTables key</b>
+</p>
+</td>
+<td class="tdp">
+<p>
+<b>Purpose</b>
+</p>
+</td>
+</tr>
+
+<tr class="hline">
+<td class="tdp">
+</td>
+<td class="tdp">
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>theme=...</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Select <kbd>classic</kbd>, <kbd>booktabs</kbd>, <kbd>plain</kbd>, <kbd>none</kbd>, <kbd>striped</kbd>, <kbd>lined</kbd>, <kbd>grid</kbd>, <kbd>textbook</kbd>, or <kbd>modern</kbd>.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>mode=auto|native</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Classify ordinary input columns automatically or leave classification to PGFPlotsTable.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>caption, label</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Float metadata for <kbd>\quicktable</kbd>.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>striped</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Enable or disable alternating backgrounds.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>header color, header text color, row text color</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Specify header fill, header ink and body ink. Use <kbd>none</kbd> for no fill.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>odd row color, even row color</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Configure alternating body backgrounds.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>top rule, header rule, bottom rule, row rules, vertical rules</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Set visibility of primary and internal rules.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>rule color, row rule color, rule width, row rule width</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Configure main and internal rule colors and thicknesses.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>header font, font family, row stretch, column padding</kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Optional local typography and spacing overrides.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>calc/<column></kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+New computed column; native <kbd>create col/expr</kbd>.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>preproc/<column></kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Transform existing cell values; native <kbd>preproc/expr</kbd>.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>format if/<column></kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Numeric threshold with optional background, text and font emphasis.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+<p>
+<kbd>bar/<column></kbd>
+</p>
+</td>
+<td class="tdp">
+<p>
+Replace numeric cells with normalized horizontal bars.
+</p>
+</td>
+</tr>
+
+<tr class="tbrule" aria-hidden="true">
+<td class="tdp">
+</td>
+<td class="tdp">
+</td>
+</tr>
+</table>
+</figure>
+
+<p>
+<b>Not QuickTables keys:</b> <kbd>columns</kbd>, <kbd>col sep</kbd>, <kbd>row sep</kbd>, <kbd>precision</kbd>, <kbd>sci</kbd>, <kbd>fixed</kbd>, <kbd>int detect</kbd>, <kbd>column name</kbd>, <kbd>string type</kbd>, <kbd>column type</kbd>,
+<kbd>create on use</kbd>, <kbd>create col/gradient loglog</kbd>, and <kbd>create col/quotient</kbd> are provided by PGFPlotsTable.
+</p>
+<!--
+...... subsection Data-bar options ......
+-->
+<h5 id="autosec-106"><span class="sectionnumber">8.1&#x2003;</span>Data-bar options</h5>
+<a id="manual-autopage-106"></a>
+<table>
+
+<tr style="display:none"><th>.</th></tr>
+
+<tr class="tbrule">
+<td class="tdp">
+
+<p>
+<b>Option</b>
+</p>
+</td>
+<td class="tdp">
+
+<p>
+<b>Default and effect</b>
+</p>
+</td>
+</tr>
+
+<tr class="hline">
+<td class="tdp">
+
+<p>
+<kbd>color</kbd>
+</p>
+</td>
+<td class="tdp">
+
+<p>
+<kbd>teal!55</kbd>: bar ink.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+
+<p>
+<kbd>width</kbd>
+</p>
+</td>
+<td class="tdp">
+
+<p>
+<kbd>30mm</kbd>: maximum bar length.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+
+<p>
+<kbd>height</kbd>
+</p>
+</td>
+<td class="tdp">
+
+<p>
+<kbd>1.5ex</kbd>: bar height.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+
+<p>
+<kbd>show value</kbd>
+</p>
+</td>
+<td class="tdp">
+
+<p>
+<kbd>false</kbd>: hide the number; <kbd>true</kbd>: display beside bar.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+
+<p>
+<kbd>value position</kbd>
+</p>
+</td>
+<td class="tdp">
+
+<p>
+<kbd>right</kbd>: number after the bar; <kbd>left</kbd>: before.
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="tdp">
+
+<p>
+<kbd>value width</kbd>
+</p>
+</td>
+<td class="tdp">
+
+<p>
+<kbd>12mm</kbd>: fixed numerical label width.
+</p>
+</td>
+</tr>
+
+<tr class="tbrule" aria-hidden="true">
+<td class="tdp">
+
+</td>
+<td class="tdp">
+
+</td>
+</tr>
+</table>
+<!--
+...... section Customization and interoperability ......
+-->
+<h4 id="autosec-108"><span class="sectionnumber">9&#x2003;</span>Customization and interoperability</h4>
+<a id="manual-autopage-108"></a>
+
+
+<a id="sec:customize"></a>
+
+<p>
+Native PGFPlotsTable styles remain available alongside all shortcuts. For example, force a categorical ID to the left without an additional QuickTables alignment API:
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:         #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:          1px solid #D6D3CB; background:      #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – Explicit native per-column formatting
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/native-column-style.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\quicktab[
+  columns={Material,Temperature,Density},col sep=comma,
+  columns/Material/.style={string type,column type=l},
+  columns/Temperature/.style={int detect},
+  columns/Density/.style={fixed,precision=2}
+]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-26"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density
+Lithium            500      0.51
+Lead               650     10.66
+Tin                600      6.99
+Gallium            373      6.09
+--><img
+    src="manual-images/image-26.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+<!--
+...... subsection Define a theme with native styles ......
+-->
+<h5 id="autosec-112"><span class="sectionnumber">9.1&#x2003;</span>Define a theme with native styles</h5>
+<a id="manual-autopage-112"></a>
+
+
+<p>
+<kbd>\qtset</kbd> appends to the global QuickTables style. Custom theme definitions use native PGF keys, not a new theme registry.
+</p>
+
+
+<div
+    class="tcolorbox"
+    style=" border: 1px solid #D6D3CB; background:       #FFFFFF; "
+>
+
+
+<div
+    class="tcolorboxtitle"
+    style=" border-top: 1px solid #D6D3CB; border-bottom:        1px solid #D6D3CB; background:     #F5F4F1; color:    #242526; "
+>
+
+<p>
+Example – A reusable theme derived from classic
+</p>
+</div>
+
+
+<div
+    class="tcolorboxupper"
+    style=" color: #000000; "
+>
+
+<p>
+<a href="examples/custom-theme.tex" target="_blank" >Standalone source</a>
+</p>
+
+
+
+
+<div class="fancyvrb">
+<pre class="verbatim">
+\qtset{quicktables/themes/myteal/.style={
+  quicktables/themes/classic,
+  header color=qtaccent!12,
+  row rules=true,
+  row rule color=qtaccent!18}}
+\quicktab[theme=myteal,col sep=comma]{materials.csv}
+</pre>
+</div>
+<div class="center">
+
+<p>
+<span
+    id="lateximage-manual-27"
+    class="lateximagesource"
+><!--
+Material   Temperature   Density   Viscosity
+Lithium            500      0.51        0.45
+Lead               650     10.66        1.82
+Tin                600      6.99        1.65
+Gallium            373      6.09        1.37
+--><img
+    src="manual-images/image-27.svg"
+    alt="(image)"
+    style=""
+    class="lateximage"
+></span>
+</p>
+</div>
+
+</div>
+
+</div>
+
+<p>
+Local QuickTables settings are grouped, so they do not change unrelated native <kbd>\pgfplotstabletypeset</kbd> calls. The underlying data may also be reused by native PGFPlots and QuickPlots commands. Explicit native column styles take precedence over
+automatic classification; however, two independently defined cell postprocessors may be sensitive to declaration order. Favor simple, non-overlapping rules.
+</p>
+<!--
+...... section Troubleshooting and reproducibility ......
+-->
+<h4 id="autosec-116"><span class="sectionnumber">10&#x2003;</span>Troubleshooting and reproducibility</h4>
+<a id="manual-autopage-116"></a>
+
+
+<a id="sec:troubleshooting"></a>
+
+<p>
+<b>Unrecognized columns.</b> Check the file delimiter (<kbd>col sep=comma</kbd> for CSV), punctuation in headings, and the <kbd>columns</kbd> selection. A comma inside a selected name must be protected by braces.<br />
+<b>Unexpected numeric IDs.</b> Use <kbd>string type</kbd> for identifiers such as <kbd>001</kbd>.<br />
+<b>Unexpected mathematical values.</b> <kbd>calc</kbd> creates source-derived columns while <kbd>preproc</kbd> changes displayed values later. Use higher-precision software upstream when the underlying calculation requires it.<br />
+<b>Empty or negative data bars.</b> v0.4.0 supports nonnegative bars; empty values produce no bar and negatives are clamped to zero.<br />
+<b>Missing custom colors.</b> Define nonstandard colors with <kbd>xcolor</kbd> in the document preamble.<br />
+<b>Fonts.</b> Theme fonts default to the document family, not to the manual’s editorial font.
+</p>
+<!--
+...... subsection Rebuild the PDF and HTML ......
+-->
+<h5 id="autosec-117"><span class="sectionnumber">10.1&#x2003;</span>Rebuild the PDF and HTML</h5>
+<a id="manual-autopage-117"></a>
+
+
+<a id="sec:build"></a>
+
+<p>
+All material is distributed in <kbd>docs/</kbd>. From that directory, with the parent directory on TeX’s search path, run:
+</p>
+<pre class="verbatim">
+export TEXINPUTS=..:
+pdflatex manual.tex
+pdflatex manual.tex
+lwarpmk html
+lwarpmk limages
+
+</pre>
+
+<p>
+Lwarp creates the HTML and SVG examples from the same <kbd>manual.tex</kbd> source. The supplied <kbd>editorial.sty</kbd>, <kbd>editorial.css</kbd>, and <kbd>editorial.js</kbd> implement the shared editorial visual identity (with muted teal substituted
+for red). The published <kbd>docs/</kbd> folder works with GitHub Pages’ branch-based <kbd>/docs</kbd> option; no custom action is required.
+</p>
+<!--
+...... subsection Scope and further reading ......
+-->
+<h5 id="autosec-119"><span class="sectionnumber">10.2&#x2003;</span>Scope and further reading</h5>
+<a id="manual-autopage-119"></a>
+
+
+<p>
+The package is deliberately a thin layer on top of PGFPlotsTable. It does not attempt spreadsheet editing, arbitrary text predicates, Excel-style multicolor scales or negative-value diverging bars. Consult <a
+href="https://tikz.dev/pgfplots/pgfplotstable-data-processing" target="_blank" >PGFPlotsTable data processing</a> and <a href="https://tikz.dev/pgfplots/pgfplotstable-createcol" target="_blank" >generating columns</a> for detailed native
+capabilities.
+</p>
+
+<a id="manual-autofile-last"></a>
+</section>
+
+</main>
+
+</div>
+
+<footer>
+
+<p>
+<script src="editorial.js"></script>
+</p>
+
+</footer>
+
+</body>
+</html>

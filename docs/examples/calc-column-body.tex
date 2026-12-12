@@ -1,0 +1,6 @@
+\quicktab[
+  columns={level,dof,error1,per_dof},
+  calc/per_dof={\thisrow{error1}/\thisrow{dof}},
+  columns/error1/.style={sci,precision=2},
+  columns/per_dof/.style={column name={Error / DOF},sci,precision=2}
+]{convergence.dat}

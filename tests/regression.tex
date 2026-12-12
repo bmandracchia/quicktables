@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage{quicktables}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\qtread[col sep=comma]{examples/results.csv}\mydata
+\quicktab[columns={Density,Viscosity}]{\mydata}
+\par\quicktab[col sep=comma,columns/Material/.style={string type}]{examples/results.csv}
+\par\quicktab[row sep=\\,col sep=comma,string type]{A,B\\Hello,{A \& B}\\}
+\par\quicktab{X Y
+11 12
+13 14
+}
+\qtset{theme=striped,precision=3}
+\qtset{quicktables/themes/custom/.style={quicktables/themes/plain,header color=teal!20,row rules=true}}
+\par\quicktab[theme=custom,columns={Density}]{\mydata}
+\par\quicktab[theme=none,columns={Density}]{\mydata}
+\par\quicktab[columns={Density}]{\mydata}
+\par\pgfplotstabletypeset[columns={Density}]{\mydata}
+\quicktable[htbp][caption={Float check},label=tab:check,columns={Density}]{\mydata}
+Reference: \ref{tab:check}.
+\end{document}

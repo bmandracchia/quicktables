@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage{quicktables}
+\begin{document}
+\quicktab{A B
+1 2
+3 4
+}\par
+\quicktab[theme=booktabs]{A B
+1 2
+3 4
+5 6
+}
+\par\quicktab[theme=textbook,row sep=\\]{A B\\1 2\\3 4\\5 6\\}
+\quicktable[ht][caption=Test,label=tab:test,theme=grid]{A B
+1 2
+3 4
+}
+\par\quicktab[theme=classic,row sep=\\]{Name Value\\Li 1\\Pb 2\\Sn 3\\}
+\end{document}

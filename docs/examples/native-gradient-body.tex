@@ -1,0 +1,9 @@
+\quicktab[
+  columns={level,dof,slope,ratio},
+  create on use/slope/.style={create col/gradient loglog={dof}{error2}},
+  create on use/ratio/.style={create col/quotient={error1}},
+  columns/dof/.style={int detect},
+  columns/slope/.style={fixed,precision=2},
+  columns/ratio/.style={fixed,precision=2},
+  empty cells with={--}
+]{convergence.dat}

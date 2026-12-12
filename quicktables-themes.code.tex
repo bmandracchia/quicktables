@@ -1,0 +1,16 @@
+\pgfplotstableset{
+ quicktables/themes/none/.style={header color=none,header text color=.,row text color=.,
+  odd row color=none,even row color=black!6,striped=false,rule color=.,row rule color=black!15,
+  rule width=.8pt,row rule width=.3pt,header font={},font family={},row stretch=1,column padding=6pt,
+  top rule=false,header rule=false,bottom rule=false,row rules=false,vertical rules=false},
+ quicktables/themes/booktabs/.style={quicktables/themes/none,header font=\bfseries,top rule,header rule,bottom rule},
+ quicktables/themes/classic/.style={quicktables/themes/booktabs,striped,header color=none,even row color=black!6},
+ quicktables/themes/plain/.style={quicktables/themes/none,header font=\bfseries,header rule},
+ quicktables/themes/striped/.style={quicktables/themes/plain,striped},
+ quicktables/themes/lined/.style={quicktables/themes/plain,row rules,bottom rule},
+ quicktables/themes/grid/.style={quicktables/themes/booktabs,row rules,vertical rules,rule width=.4pt,row rule width=.4pt,row rule color=black,rule color=black},
+ quicktables/themes/textbook/.style={quicktables/themes/none,header color=qtmaroon,header text color=white,header font=\bfseries,
+  striped,even row color=qtmaroon!8,rule color=qtmaroon,row rule color=qtmaroon!25,row rules,bottom rule,row stretch=1.2},
+ quicktables/themes/modern/.style={quicktables/themes/plain,header color=qtblue!12,header text color=qtblue,
+  striped,even row color=qtblue!5,row rules,row rule color=qtblue!18,row stretch=1.15}
+}

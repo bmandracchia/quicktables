@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage{quicktables}
+\begin{document}
+\quicktab{Name Value Mixed
+Alpha -1.2 001
+Beta 2e3 text
+Gamma .5 003
+}
+\par\quicktab[mode=native,string type]{A B
+001 abc
+002 def
+}
+\par\quicktab[columns/Value/.style={string type,column type=l}]{Name Value
+Alpha 001
+Beta 002
+}
+\end{document}

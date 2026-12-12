@@ -1,0 +1,19 @@
+# LaTeX / Lwarp working files; keep the published PDF, HTML and SVG assets.
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*_html.pdf
+*_html.aux
+*_html.log
+*_html.out
+*_html.toc
+manual-images.txt
+lwarpmk.conf
+*.html-raw
+__pycache__/
+.pytest_cache/
+tests/.build/

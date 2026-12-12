@@ -1,0 +1,219 @@
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{quicktables}[2026/12/12 v0.4.0 Concise PGFPlotsTable tables]
+\RequirePackage{pgfplotstable}
+\RequirePackage{booktabs}
+\RequirePackage{colortbl}
+\definecolor{qtmaroon}{HTML}{783248}
+\definecolor{qtblue}{HTML}{30465C}
+\makeatletter
+% Appearance keys live in the native table namespace; settings are local.
+\pgfplotstableset{
+ theme/.style={quicktables/themes/#1},
+ header color/.store in=\qt@header,
+ header text color/.store in=\qt@headertext,
+ row text color/.store in=\qt@bodytext,
+ odd row color/.store in=\qt@odd,
+ even row color/.store in=\qt@even,
+ rule color/.store in=\qt@rulecolor,
+ row rule color/.store in=\qt@rowcolor,
+ rule width/.store in=\qt@width,
+ row rule width/.store in=\qt@rowwidth,
+ header font/.store in=\qt@headfont,
+ font family/.store in=\qt@family,
+ row stretch/.store in=\qt@stretch,
+ column padding/.store in=\qt@padding,
+ caption/.store in=\qt@caption,
+ label/.store in=\qt@label,
+ striped/.is choice, striped/true/.code={\def\qt@stripe{1}}, striped/false/.code={\def\qt@stripe{0}}, striped/.default=true,
+ top rule/.is choice, top rule/true/.code={\def\qt@top{1}}, top rule/false/.code={\def\qt@top{0}}, top rule/.default=true,
+ header rule/.is choice, header rule/true/.code={\def\qt@mid{1}}, header rule/false/.code={\def\qt@mid{0}}, header rule/.default=true,
+ bottom rule/.is choice, bottom rule/true/.code={\def\qt@bottom{1}}, bottom rule/false/.code={\def\qt@bottom{0}}, bottom rule/.default=true,
+ row rules/.is choice, row rules/true/.code={\def\qt@rows{1}}, row rules/false/.code={\def\qt@rows{0}}, row rules/.default=true,
+ vertical rules/.is choice,
+ vertical rules/true/.style={column type=c|,every first column/.append style={column type=|c|},quicktables/vertical=1},
+ vertical rules/false/.style={column type=c,every first column/.style={},quicktables/vertical=0},
+ vertical rules/.default=true,
+ quicktables/vertical/.store in=\qt@vertical,
+ mode/.is choice,mode/auto/.code={\def\qt@auto{1}},mode/native/.code={\def\qt@auto{0}},
+ calc/.is family,
+ calc/.unknown/.code={\qt@addcalc{\pgfkeyscurrentname}{#1}},
+ preproc/.is family,
+ preproc/.unknown/.code={\qt@addpreproc{\pgfkeyscurrentname}{#1}},
+ bar/.is family,
+ bar/.unknown/.code={\expanded{\noexpand\qt@addbar{\pgfkeyscurrentname}{\unexpanded{#1}}}},
+ format if/.is family,
+ format if/.unknown/.code={\qt@addformat{\pgfkeyscurrentname}{#1}},
+ quicktables/head cells/.code={\pgfkeyslet{/pgfplots/table/typeset cell/.@cmd}\qt@headcell},
+ quicktables/global/.style={},
+ quicktables/base/.style={
+  every head row/.style={before row={\qt@topline\qt@headbg},after row={\qt@midline},
+   quicktables/head cells},
+  every even row/.style={before row={\qt@oddbg},after row={\qt@rowline}},
+  every odd row/.style={before row={\qt@evenbg},after row={\qt@rowline}},
+  every last row/.style={after row={\qt@bottomline}}
+ }
+}
+\input{quicktables-themes.code.tex}
+\newcommand\qtset[1]{\pgfplotstableset{quicktables/global/.append style={#1}}}
+\let\qtread\pgfplotstableread
+\def\qt@addcalc#1#2{%
+ \pgfplotstableset{create on use/{#1}/.style={create col/expr={#2}},columns/{#1}/.prefix style={numeric type,column type=r}}}
+\def\qt@addpreproc#1#2{%
+ \pgfplotstableset{columns/{#1}/.append style={preproc/expr={#2}}}}
+% Data bars. The input values remain untouched; only final cell contents change.
+\pgfkeys{/qtbar/.is family,/qtbar,
+ color/.store in=\qt@barcolor,
+ width/.store in=\qt@barwidth,
+ height/.store in=\qt@barheight,
+ value width/.store in=\qt@valuewidth,
+ show value/.is choice,show value/true/.code={\def\qt@barshow{1}},show value/false/.code={\def\qt@barshow{0}},show value/.default=true,
+ value position/.is choice,value position/left/.code={\def\qt@barleft{1}},value position/right/.code={\def\qt@barleft{0}}}
+\def\qt@addbar#1#2{%
+ \edef\qt@bars{\unexpanded\expandafter{\qt@bars}\noexpand\qt@scanbar{#1}}%
+ \expandafter\def\csname qt@bar@\detokenize{#1}\endcsname{1}%
+ \pgfplotstableset{columns/{#1}/.append style={postproc cell content/.append code={\qt@barcell{#1}{#2}}}}}
+\def\qt@scanbars{\qt@bars}
+\def\qt@scanbar#1{%
+ \def\qt@barmax{0}%
+ \pgfplotstableforeachcolumnelement{#1}\of\qt@data\as\qt@cell{%
+  \ifx\qt@cell\@empty\else
+   \pgfmathparse{max(\qt@barmax,\qt@cell)}\let\qt@barmax\pgfmathresult
+  \fi}%
+ \expandafter\edef\csname qt@max@\detokenize{#1}\endcsname{\qt@barmax}}
+\def\qt@barcell#1#2{%
+ \ifnum\pgfplotstablerow>-1\relax
+  \pgfkeys{/qtbar/.cd,color=teal!55,width=30mm,height=1.5ex,value width=12mm,show value=false,value position=right,#2}%
+  \pgfkeysgetvalue{/pgfplots/table/@preprocessed cell content}\qt@rawcell
+  \edef\qt@raw{\qt@rawcell}%
+  \def\qt@barlen{0pt}%
+  \ifx\qt@raw\@empty\else
+   \edef\qt@max{\csname qt@max@\detokenize{#1}\endcsname}%
+   \ifdim\qt@max pt>0pt\relax
+    \pgfmathparse{max(0,min(1,(\qt@raw)/(\qt@max)))}%
+    \pgfmathsetlengthmacro\qt@barlen{\qt@barwidth*(\pgfmathresult)}%
+   \fi
+  \fi
+  \pgfkeysgetvalue{/pgfplots/table/@cell content}\qt@oldcell
+  \edef\qt@newcell{\noexpand\qt@printbar{\qt@barlen}{\qt@barwidth}{\qt@barheight}{\qt@barcolor}{\qt@barshow}{\qt@barleft}{\qt@valuewidth}{\unexpanded\expandafter{\qt@oldcell}}}%
+  \pgfkeyslet{/pgfplots/table/@cell content}\qt@newcell
+ \fi}
+\def\qt@printbar#1#2#3#4#5#6#7#8{%
+ \begingroup
+ \def\qt@barshape{\makebox[#2][l]{{\color{#4}\rule{#1}{#3}}}}%
+ \ifnum#5=1\relax
+  \ifnum#6=1\relax
+   \makebox[#7][r]{#8}\hspace{.6em}\qt@barshape
+  \else
+   \qt@barshape\hspace{.6em}\makebox[#7][r]{#8}%
+  \fi
+ \else\qt@barshape\fi
+ \endgroup}
+% Conditional formatting: format if/<column>={<comparison>}{bg=...,text=...,bold,italic}.
+% The comparison is evaluated against the preprocessed, unformatted value.
+\pgfkeys{/qtformat/.is family,/qtformat,
+ bg/.store in=\qt@fmtbg,
+ text/.store in=\qt@fmttext,
+ bold/.is choice,bold/true/.code={\def\qt@fmtbold{1}},bold/false/.code={\def\qt@fmtbold{0}},bold/.default=true,
+ italic/.is choice,italic/true/.code={\def\qt@fmtitalic{1}},italic/false/.code={\def\qt@fmtitalic{0}},italic/.default=true}
+\def\qt@addformat#1#2{%
+ \expandafter\qt@formatparse#2\qt@end{#1}}
+\def\qt@formatparse#1#2\qt@end#3{%
+ \pgfplotstableset{columns/{#3}/.append style={postproc cell content/.append code={\qt@formatcell{#1}{#2}}}}}
+\def\qt@paint#1#2#3#4#5{%
+ \def\qt@testbg{#1}\def\qt@testtext{#2}%
+ \ifx\qt@testbg\qt@none\else\cellcolor{#1}\fi
+ {\ifx\qt@testtext\qt@none\else\color{#2}\fi
+  \ifnum#3=1\bfseries\fi\ifnum#4=1\itshape\fi #5}}
+\def\qt@formatcell#1#2{%
+ \ifnum\pgfplotstablerow>-1\relax
+  \pgfkeysgetvalue{/pgfplots/table/@preprocessed cell content}\qt@rawcell
+  \edef\qt@raw{\qt@rawcell}%
+  \ifx\qt@raw\@empty\else
+   \pgfmathparse{(\qt@raw)#1 ? 1 : 0}%
+   \ifdim\pgfmathresult pt>0pt\relax
+    \pgfkeys{/qtformat/.cd,bg=none,text=none,bold=false,italic=false,#2}%
+    \pgfkeysgetvalue{/pgfplots/table/@cell content}\qt@oldcell
+    \edef\qt@newcell{\noexpand\qt@paint{\qt@fmtbg}{\qt@fmttext}{\qt@fmtbold}{\qt@fmtitalic}{\unexpanded\expandafter{\qt@oldcell}}}%
+    \pgfkeyslet{/pgfplots/table/@cell content}\qt@newcell
+   \fi
+  \fi
+ \fi}
+\def\qt@headcell#1\pgfeov{%
+ \expandafter\ifx\csname qt@bar@\pgfplotstablecolname\endcsname\relax
+  \ifnum\c@pgfplotstable@colindex=\c@pgfplotstable@numcols\relax
+   \pgfkeyssetvalue{/pgfplots/table/@cell content}{{\qt@headfont\qt@headink #1}\\}%
+  \else
+   \pgfkeyssetvalue{/pgfplots/table/@cell content}{{\qt@headfont\qt@headink #1}&}%
+  \fi
+ \else
+  \ifnum\c@pgfplotstable@colindex=\c@pgfplotstable@numcols\relax
+   \pgfkeyssetvalue{/pgfplots/table/@cell content}{\multicolumn{1}{c}{{\qt@headfont\qt@headink #1}}\\}%
+  \else
+   \pgfkeyssetvalue{/pgfplots/table/@cell content}{\multicolumn{1}{c}{{\qt@headfont\qt@headink #1}}&}%
+  \fi
+ \fi}
+\def\qt@none{none}
+\def\qt@bg#1#2{\ifx#2\qt@none\let#1\@empty\else\def#1{\rowcolor{#2}}\fi}
+% Prepare rules before entering the alignment (no conditional crosses a row).
+\def\qt@prepare#1{%
+ \def\qt@caption{}\def\qt@label{}\let\qt@bars\@empty%
+ \pgfplotstableset{mode=auto,theme=classic,quicktables/base,quicktables/global,#1}%
+ \qt@family\renewcommand\arraystretch{\qt@stretch}\setlength\tabcolsep{\qt@padding}%
+ \color{\qt@bodytext}\edef\qt@initrule{\noexpand\arrayrulecolor{\qt@rulecolor}}\qt@initrule%
+ \def\qt@headink{\color{\qt@headertext}}%
+ \qt@bg\qt@headbg\qt@header
+ \let\qt@oddbg\@empty\let\qt@evenbg\@empty
+ \ifnum\qt@stripe=1\qt@bg\qt@oddbg\qt@odd\qt@bg\qt@evenbg\qt@even\fi
+ \let\qt@topline\@empty\let\qt@midline\@empty\let\qt@bottomline\@empty\let\qt@rowline\@empty
+ \ifnum\qt@top=1\def\qt@topline{\arrayrulecolor{\qt@rulecolor}\specialrule{\qt@width}{0pt}{0pt}}\fi
+ \ifnum\qt@mid=1\def\qt@midline{\arrayrulecolor{\qt@rulecolor}\specialrule{\qt@width}{0pt}{0pt}}\fi
+ \ifnum\qt@bottom=1\def\qt@bottomline{\arrayrulecolor{\qt@rulecolor}\specialrule{\qt@width}{0pt}{0pt}}\fi
+ \ifnum\qt@rows=1\def\qt@rowline{\arrayrulecolor{\qt@rowcolor}\specialrule{\qt@rowwidth}{0pt}{0pt}\arrayrulecolor{\qt@rulecolor}}\fi
+ % True booktabs spacing for uncolored tables without internal rules.
+ \ifx\qt@header\qt@none\ifnum\qt@stripe=0\ifnum\qt@rows=0
+  \ifnum\qt@top=1\def\qt@topline{\toprule[\qt@width]}\fi
+  \ifnum\qt@mid=1\def\qt@midline{\midrule[\dimexpr\qt@width*5/8\relax]}\fi
+  \ifnum\qt@bottom=1\def\qt@bottomline{\bottomrule[\qt@width]}\fi
+ \fi\fi\fi
+}
+% Do not scan the data argument: the native reader must set newline catcodes.
+% Native typesetting closes its own group; close our wrapper after the data.
+\NewDocumentCommand\quicktab{O{}}{\begingroup\qt@prepare{#1}\qt@collect}
+\def\qt@collect{\pgfplotstablecollectoneargwithpreparecatcodes{\qt@render}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \qtchecknumber #1 {
+ \exp_args:NnV \regex_match:nnF {\A\s*[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?\s*\Z} #1
+ {\def\qt@numeric{0}}
+}
+\ExplSyntaxOff
+\def\qt@classify{%
+ \pgfplotstableforeachcolumn{\qt@data}\as\qt@column{%
+  \def\qt@numeric{1}\def\qt@seen{0}%
+  \pgfplotstableforeachcolumnelement\qt@column\of\qt@data\as\qt@cell{%
+   \ifx\qt@cell\@empty\else\def\qt@seen{1}\qtchecknumber\qt@cell\fi}%
+  \def\qt@type{string type}\def\qt@letter{l}%
+  \ifnum\qt@numeric=1\ifnum\qt@seen=1\def\qt@type{numeric type}\def\qt@letter{r}\fi\fi
+  \ifnum\qt@vertical=1\edef\qt@letter{\qt@letter|}\ifnum\pgfplotstablecol=0\edef\qt@letter{|\qt@letter}\fi\fi
+  \edef\qt@style{\noexpand\pgfplotstableset{columns/{\qt@column}/.prefix style={\qt@type,column type=\qt@letter}}}\qt@style
+ }%
+}
+\long\def\qt@typeset#1{%
+ \ifnum\qt@auto=1
+  \pgfplotstable@isloadedtable{#1}{\pgfplotstablecopy{#1}\to\qt@data}{\pgfplotstableread{#1}\qt@data}%
+  \qt@classify\qt@scanbars\pgfplotstabletypeset{\qt@data}%
+ \else
+  \ifx\qt@bars\@empty
+   \pgfplotstabletypeset{#1}%
+  \else
+   \pgfplotstable@isloadedtable{#1}{\pgfplotstablecopy{#1}\to\qt@data}{\pgfplotstableread{#1}\qt@data}%
+   \qt@scanbars\pgfplotstabletypeset{\qt@data}%
+  \fi
+ \fi}
+\long\def\qt@render#1{\qt@typeset{#1}\endgroup}
+\NewDocumentCommand\quicktable{O{htbp} O{}}{\begin{table}[#1]\qt@prepare{#2}\centering%
+ \ifx\qt@caption\@empty\else\caption{\qt@caption}\fi
+ \ifx\qt@label\@empty\else\label{\qt@label}\fi
+ \pgfplotstablecollectoneargwithpreparecatcodes{\qt@renderfloat}}
+\long\def\qt@renderfloat#1{\qt@typeset{#1}\end{table}}
+\makeatother
+\endinput

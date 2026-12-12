@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{quicktables}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\quicktab[columns={level,{grad(log(dof),log(error2))}}]{tests/convergence.dat}
+\par\quicktab[columns={level,info},bar/info]{level info
+1 0
+2 0
+3 0
+}
+\par\quicktab[columns={A},format if/A={<=0.01}{bg=green!15},format if/A={>=1}{text=red,bold},format if/A={!=2}{italic}]{A
+0.001
+1
+2
+}
+\par\quicktab[theme=grid]{Name Value
+A 1
+B 2
+}
+\end{document}

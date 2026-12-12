@@ -1,0 +1,4 @@
+QuickTables v0.4.0, 2026-12-12
+26/26 regression and selected standalone example compilation checks passed on pdfLaTeX/LuaLaTeX.
+PDF manual built (13 pages); Lwarp HTML and 27 SVG example graphics present.
+These checks are not an exhaustive compatibility test.
