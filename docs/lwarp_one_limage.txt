@@ -1,0 +1,6 @@
+pdfseparate -f %1 -l %1 %4_html.pdf manual-images\lateximagetemp-%%d.pdf
+pdfcrop --hires --margins "0 1 0 0" manual-images\lateximagetemp-%1.pdf manual-images\%3.pdf
+pdftocairo -svg -noshrink manual-images\%3.pdf manual-images\%3.svg
+del manual-images\%3.pdf
+del manual-images\lateximagetemp-%1.pdf
+exit

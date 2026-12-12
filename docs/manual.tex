@@ -61,27 +61,26 @@
 \section{Introduction}\label{sec:introduction}
 A scientific table should make its data easy to compare without requiring a page of formatting commands. \textbf{quicktables} adds three capabilities to the mature PGFPlotsTable system: a concise table interface, coordinated appearance themes, and small shortcuts for common operations such as data bars and conditional colors. PGFPlotsTable remains responsible for reading input, creating columns, mathematical evaluation and number formatting.
 
-This manual begins with ordinary files and progresses to the ten-level convergence dataset used throughout the reference. Every boxed example presents \emph{the actual LaTeX source followed by its compiled table}. Downloadable stand-alone files are generated from the same example bodies. All scientific quantities and measurements here are illustrative, not experimental observations.
-
 \subsection{Installation and first document}
 Place \texttt{quicktables.sty} and \texttt{quicktables-themes.code.tex} beside your main \texttt{.tex} file or install both in a local TEXMF tree. The package requires PGFPlotsTable, booktabs, colortbl and a reasonably recent LaTeX format. It works with pdfLaTeX and LuaLaTeX and does not require shell escape.
 \begin{signature}
-\verb|\usepackage{quicktables}| \quad Package entry point. The default theme is \texttt{classic} and the default data mode is \texttt{auto}.
+\verb|\usepackage{quicktables}| \quad \% Package entry point. 
 \end{signature}
-\begin{verbatim}
-\documentclass{article}
-\usepackage{quicktables}
-\begin{document}
-  \quicktab[col sep=comma]{materials.csv}
-\end{document}
-\end{verbatim}
+% \begin{verbatim}
+% \documentclass{article}
+% \usepackage{quicktables}
+% \begin{document}
+%   \quicktab[col sep=comma]{materials.csv}
+% \end{document}
+% \end{verbatim}
 The upstream \href{https://tikz.dev/pgfplots/pgfplotstable}{PGFPlotsTable reference} documents the native operations; this manual labels them as native rather than claiming them as QuickTables inventions.
 
 \section{Quick start}\label{sec:quick-start}
 \subsection{External data: one command}
-For comma-separated files set the native \texttt{col sep=comma}. In automatic mode text is left-aligned, while numeric fields are right-aligned. The \texttt{classic} theme adds a pale-gray stripe to the data rows, without coloring the header.
+For comma-separated files set the native \texttt{col sep=comma}. In automatic mode text is left-aligned, while numeric fields are right-aligned. The default theme adds a pale-gray stripe to the data rows, without coloring the header.
 \begin{qtexample}{first-table}{First table with the default classic theme}
 \quicktab[col sep=comma,precision=3]{materials.csv}
+
 \end{qtexample}
 \subsection{Inline data}
 Inline whitespace-separated rows work without a separate \texttt{tabular} environment. Keep each data row on its own line. For explicit \texttt{\string\\} row separators use PGFPlotsTable's native \texttt{row sep} option.
@@ -91,23 +90,29 @@ Lithium 0.512 0.45
 Lead 10.660 1.82
 Tin 6.990 1.65
 }
+
 \end{qtexample}
 \subsection{Reusable data: \texttt{\string\qtread}}
 \texttt{\string\qtread} is a direct alias of native \texttt{\string\pgfplotstableread}. Read a file once and reuse the table in multiple displays, charts or data transformations. No additional QuickTables data structure is created.
 \begin{qtexample}{reusable}{Read once, display selected columns}
 \qtread[col sep=comma]{materials.csv}\mydata
 \quicktab[columns={Material,Density},precision=2]{\mydata}
+
 \end{qtexample}
 \subsection{Floating tables}
 \begin{signature}
 \verb|\quicktable[placement][options]{data}| \quad Wraps the same renderer in LaTeX's \texttt{table} environment.
 \end{signature}
-For example, the following creates a numbered float: \par\begin{verbatim}
+For example, the following creates a numbered float: \par
+\begin{verbatim}
 \quicktable[htbp][
  caption={Density data},label=tab:dens,col sep=comma
 ]{materials.csv}
 \end{verbatim}
-Omit the placement bracket for \texttt{htbp}; caption and label are optional. The float is centered as in the usual LaTeX \texttt{table} environment. A non-floating \texttt{\string\quicktab} stays in the surrounding text flow. \emph{There is deliberately no QuickTables alignment key}: use native column types such as \texttt{columns/Material/.style=\{column type=l\}} when a specific alignment is required.
+\quicktable[htbp][
+ caption={Density data},label=tab:dens,col sep=comma
+]{materials.csv}
+If you omit the placement bracket, the default placement is \texttt{htbp}; caption and label are optional. The float is centered as in the usual LaTeX \texttt{table} environment. A non-floating \texttt{\string\quicktab} stays in the surrounding text flow. Use native column types such as \texttt{columns/<name>/.style=\{column type=l\}} when a specific alignment is required.
 
 \section{Convergence data: a running example}\label{sec:convergence}
 The supplied file \texttt{convergence.dat} records ten refinement levels, their degrees of freedom (DOF), two errors, a performance indicator and two previously computed diagnostic columns. The source comments mark it as a fictional 2008 example. Its logarithmic gradients and error quotients make it more representative than small demonstration tables.
@@ -117,7 +122,6 @@ The native \texttt{columns} key chooses both order and visibility; individual \t
 \begin{qtexample}{convergence-basic}{Convergence data with selected columns}
 \quicktab[
   columns={level,dof,error1,error2},
-  columns/dof/.style={int detect},
   columns/error1/.style={sci,precision=2},
   columns/error2/.style={sci,precision=2}
 ]{convergence.dat}
@@ -229,7 +233,7 @@ With \texttt{show value=true}, the number is displayed in a fixed-width field. \
 \begin{qtexample}{bars-left}{Numerical value before each bar}
 \quicktab[
   columns={level,info},
-  bar/info={color=qtaccent!65,width=29mm,height=1.4ex,
+  bar/info={color=teal!55,width=29mm,height=1.4ex,
     show value=true,value position=left}
 ]{convergence.dat}
 \end{qtexample}
@@ -237,7 +241,7 @@ With \texttt{show value=true}, the number is displayed in a fixed-width field. \
 \begin{qtexample}{bars-right}{Numerical value after each bar}
 \quicktab[
   columns={level,info},
-  bar/info={color=qtaccent!65,width=29mm,
+  bar/info={color=teal!55,width=29mm,
     show value=true,value position=right,value width=12mm}
 ]{convergence.dat}
 \end{qtexample}
